@@ -137,7 +137,7 @@ export function AppContent() {
         />
 
         {/* Main Routed Page Content */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-10 py-5 max-w-[1500px] w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-1 pb-8 max-w-[1500px] w-full mx-auto">
           <Routes>
             <Route
               path="/"

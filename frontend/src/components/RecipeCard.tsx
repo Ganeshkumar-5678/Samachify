@@ -122,14 +122,12 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             {recipe.title}
           </h3>
 
-          {/* Cooking Time, Difficulty & Estimated Cost */}
+          {/* Cooking Time & Difficulty */}
           <div className="flex items-center gap-1.5 text-xs text-[#5D6F65] font-medium mt-1.5">
             <Clock className="w-3.5 h-3.5 shrink-0 text-[#5D6F65]" />
             <span>{totalTime} mins</span>
             <span className="text-[#A8B5AE]">•</span>
             <span>{recipe.difficulty}</span>
-            <span className="text-[#A8B5AE]">•</span>
-            <span className="font-bold text-[#11241A]">₹{cost}</span>
           </div>
 
           {/* Available Ingredients Indicator Pill */}

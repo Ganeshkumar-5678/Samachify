@@ -26,7 +26,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FBF8F2]/90 backdrop-blur-md px-4 sm:px-6 lg:px-10 py-4 flex items-center justify-between">
+    <header className="sticky top-0 z-30 bg-[#FBF8F2]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 pt-3 pb-2 flex items-center justify-between">
       {/* Mobile Hamburger Button */}
       <div className="flex items-center gap-3 lg:hidden">
         <button

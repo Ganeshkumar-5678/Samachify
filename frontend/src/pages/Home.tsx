@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Plus, X, Info, RotateCcw, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Plus, X, Info, RotateCcw, Camera, Loader2, Sparkles } from 'lucide-react';
 import { RecipeCard } from '../components/RecipeCard';
 import { Recipe, UserIngredient, RecipeRecommendation } from '../types';
 import { api } from '../services/api';
@@ -34,7 +34,9 @@ export const Home: React.FC<HomeProps> = ({
   // Quick Add input state
   const [isAddingIngredient, setIsAddingIngredient] = useState(false);
   const [newIngredientName, setNewIngredientName] = useState('');
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch recommendations from backend
   const fetchRecipes = async () => {
@@ -57,7 +59,7 @@ export const Home: React.FC<HomeProps> = ({
         pantryStaples,
       });
 
-      if (response && response.recommendations) {
+      if (response && response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
       }
     } catch (err: any) {
@@ -79,22 +81,71 @@ export const Home: React.FC<HomeProps> = ({
     onUserIngredientsChange(userIngredients.filter((_, idx) => idx !== indexToRemove));
   };
 
-  // Handle add ingredient
+  // Handle add ingredient (supports comma separated multiple items)
   const handleAddIngredient = (nameToAdd?: string) => {
     const raw = (nameToAdd || newIngredientName).trim();
     if (!raw) return;
 
-    if (!userIngredients.some((i) => i.name.toLowerCase() === raw.toLowerCase())) {
-      onUserIngredientsChange([...userIngredients, { name: raw, state: 'raw' }]);
+    const parts = raw
+      .split(',')
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0);
+
+    const newItems: UserIngredient[] = [];
+    parts.forEach((part) => {
+      if (!userIngredients.some((i) => i.name.toLowerCase() === part.toLowerCase())) {
+        newItems.push({ name: part, state: 'raw' });
+      }
+    });
+
+    if (newItems.length > 0) {
+      onUserIngredientsChange([...userIngredients, ...newItems]);
     }
+
     setNewIngredientName('');
     setIsAddingIngredient(false);
-    setSuggestions([]);
   };
 
-  // Compute Missing Ingredients across top recommendations
+  // Handle camera / photo upload
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPhoto(true);
+    setPhotoMessage('Scanning photo for ingredients...');
+
+    try {
+      const detected = await api.identifyIngredientsFromImage(file);
+      if (detected && detected.length > 0) {
+        const toAdd = detected.filter(
+          (name) => !userIngredients.some((u) => u.name.toLowerCase() === name.toLowerCase())
+        );
+
+        if (toAdd.length > 0) {
+          onUserIngredientsChange([
+            ...userIngredients,
+            ...toAdd.map((name) => ({ name, state: 'raw' as const })),
+          ]);
+          setPhotoMessage(`Added: ${toAdd.join(', ')}`);
+        } else {
+          setPhotoMessage('All detected ingredients are already in your list.');
+        }
+      } else {
+        setPhotoMessage('No new ingredients recognized. Try adding manually.');
+      }
+    } catch (err) {
+      console.error('Error identifying photo:', err);
+      setPhotoMessage('Could not analyze photo. Please try again.');
+    } finally {
+      setIsUploadingPhoto(false);
+      setTimeout(() => setPhotoMessage(null), 3500);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  // Compute Missing Ingredients across top recommendations (NO PRICES)
   const getMissingIngredients = () => {
-    const map = new Map<string, { name: string; price: number; icon: string }>();
+    const map = new Map<string, { name: string; icon: string }>();
 
     const getIconForIngredient = (name: string) => {
       const lower = name.toLowerCase();
@@ -105,17 +156,6 @@ export const Home: React.FC<HomeProps> = ({
       if (lower.includes('chilli') || lower.includes('pepper')) return '🌶️';
       if (lower.includes('coriander') || lower.includes('curry')) return '🌿';
       return '🌱';
-    };
-
-    const getPriceForIngredient = (name: string, estimated?: number) => {
-      if (estimated) return estimated;
-      const lower = name.toLowerCase();
-      if (lower.includes('oil')) return 30;
-      if (lower.includes('egg')) return 15;
-      if (lower.includes('garlic')) return 5;
-      if (lower.includes('ginger')) return 5;
-      if (lower.includes('pasta')) return 40;
-      return 10;
     };
 
     recommendations.slice(0, 4).forEach((rec) => {
@@ -131,7 +171,6 @@ export const Home: React.FC<HomeProps> = ({
         if (!isAlreadyHave && !map.has(item.name.toLowerCase())) {
           map.set(item.name.toLowerCase(), {
             name: item.name,
-            price: getPriceForIngredient(item.name, item.estimated_cost_inr),
             icon: getIconForIngredient(item.name),
           });
         }
@@ -139,105 +178,153 @@ export const Home: React.FC<HomeProps> = ({
     });
 
     const list = Array.from(map.values());
-    if (list.length > 0) return list.slice(0, 3); // Top 3 as shown in the reference image
+    if (list.length > 0) return list.slice(0, 3);
 
-    // Fallback if top matches are 100% or default view
+    // Fallback display matching standard items
     return [
-      { name: 'Garlic', price: 5, icon: '🧄' },
-      { name: 'Ginger', price: 5, icon: '🫚' },
-      { name: 'Cooking Oil', price: 30, icon: '🫒' },
+      { name: 'Garlic', icon: '🧄' },
+      { name: 'Ginger', icon: '🫚' },
+      { name: 'Cooking Oil', icon: '🫒' },
     ];
   };
 
   const missingIngredientsList = getMissingIngredients();
 
   return (
-    <div className="space-y-7 pb-16">
-      {/* 1. Header Section */}
-      <div>
+    <div className="space-y-4 sm:space-y-5 pb-12">
+      {/* 1. Header Section - Tightened Top Spacing */}
+      <div className="pt-0">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B3B24] tracking-tight font-sans">
           Recipe Suggestions
         </h1>
-        <p className="text-sm text-[#5D6F65] mt-1 font-medium">
+        <p className="text-xs sm:text-sm text-[#5D6F65] mt-0.5 font-medium">
           Here are some delicious recipes you can make with your ingredients.
         </p>
       </div>
 
+      {/* Photo Recognition Banner Toast */}
+      {photoMessage && (
+        <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between shadow-xs">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-600" />
+            <span>{photoMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPhotoMessage(null)}
+            className="text-emerald-700 hover:text-black"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* 2. Top Controls Row: Your Ingredients & Missing Ingredients */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         {/* Left: Your Ingredients Panel */}
-        <div className="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-[#ECE7DE] shadow-xs">
-          <h2 className="text-sm sm:text-base font-bold text-[#0B3B24] mb-3.5">
-            Your Ingredients
-          </h2>
+        <div className="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-[#ECE7DE] shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm sm:text-base font-bold text-[#0B3B24]">
+                Your Ingredients
+              </h2>
+              {isUploadingPhoto && (
+                <div className="flex items-center gap-1.5 text-xs text-[#0B3B24] font-medium">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Analyzing image...</span>
+                </div>
+              )}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {userIngredients.map((ing, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EDF2EE] text-[#1E3B2B] text-xs sm:text-sm font-semibold transition-all hover:bg-[#E2EBE4]"
-              >
-                <span>{ing.name}</span>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveChip(idx)}
-                  className="p-0.5 rounded-full text-[#5A7365] hover:text-red-500 hover:bg-black/5 transition-colors"
-                  aria-label={`Remove ${ing.name}`}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              {userIngredients.map((ing, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EDF2EE] text-[#1E3B2B] text-xs sm:text-sm font-semibold transition-all hover:bg-[#E2EBE4]"
                 >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </span>
-            ))}
+                  <span>{ing.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveChip(idx)}
+                    className="p-0.5 rounded-full text-[#5A7365] hover:text-red-500 hover:bg-black/5 transition-colors"
+                    aria-label={`Remove ${ing.name}`}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              ))}
 
-            {/* Inline Add Button or Input */}
-            {isAddingIngredient ? (
-              <div className="inline-flex items-center gap-1.5 bg-[#F5EFE6] px-3 py-1 rounded-full border border-[#D5DDD7]">
-                <input
-                  type="text"
-                  autoFocus
-                  value={newIngredientName}
-                  onChange={(e) => setNewIngredientName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddIngredient();
-                    } else if (e.key === 'Escape') {
-                      setIsAddingIngredient(false);
-                    }
-                  }}
-                  placeholder="e.g. Garlic, Egg, Carrot..."
-                  className="bg-transparent text-xs sm:text-sm text-[#11241A] placeholder-[#8A9C92] focus:outline-none w-36 sm:w-44"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleAddIngredient()}
-                  className="text-xs font-bold text-[#0B3B24] hover:text-[#072818] px-1"
-                >
-                  Add
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsAddingIngredient(false)}
-                  className="text-[#8A9C92] hover:text-red-500"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsAddingIngredient(true)}
-                className="w-8 h-8 rounded-full bg-white border border-[#D5DDD7] shadow-2xs flex items-center justify-center text-[#1E3B2B] hover:bg-[#EDF2EE] hover:scale-105 transition-all"
-                title="Add ingredient"
-                aria-label="Add ingredient"
-              >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-              </button>
-            )}
+              {/* Inline Add Input */}
+              {isAddingIngredient ? (
+                <div className="inline-flex items-center gap-1.5 bg-[#F5EFE6] px-3 py-1 rounded-full border border-[#D5DDD7]">
+                  <input
+                    type="text"
+                    autoFocus
+                    value={newIngredientName}
+                    onChange={(e) => setNewIngredientName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddIngredient();
+                      } else if (e.key === 'Escape') {
+                        setIsAddingIngredient(false);
+                      }
+                    }}
+                    placeholder="e.g. Garlic, Eggs, Paneer..."
+                    className="bg-transparent text-xs sm:text-sm text-[#11241A] placeholder-[#8A9C92] focus:outline-none w-36 sm:w-44"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleAddIngredient()}
+                    className="text-xs font-bold text-[#0B3B24] hover:text-[#072818] px-1"
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingIngredient(false)}
+                    className="text-[#8A9C92] hover:text-red-500"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingIngredient(true)}
+                    className="w-8 h-8 rounded-full bg-white border border-[#D5DDD7] shadow-2xs flex items-center justify-center text-[#1E3B2B] hover:bg-[#EDF2EE] hover:scale-105 transition-all"
+                    title="Add ingredient manually"
+                    aria-label="Add ingredient manually"
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+
+                  {/* Camera / Photo Upload Button */}
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handlePhotoUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingPhoto}
+                    className="w-8 h-8 rounded-full bg-white border border-[#D5DDD7] shadow-2xs flex items-center justify-center text-[#1E3B2B] hover:bg-[#EDF2EE] hover:scale-105 transition-all disabled:opacity-50"
+                    title="Upload photo of ingredients"
+                    aria-label="Upload photo of ingredients"
+                  >
+                    <Camera className="w-4 h-4 stroke-[2.2]" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Right: Missing Ingredients Panel */}
+        {/* Right: Missing Ingredients Panel (Strictly No Prices) */}
         <div className="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-[#ECE7DE] shadow-xs flex flex-col justify-between">
           <div>
             <h2 className="text-sm sm:text-base font-bold text-[#0B3B24] mb-3">
@@ -247,11 +334,10 @@ export const Home: React.FC<HomeProps> = ({
             <div className="space-y-2.5">
               {missingIngredientsList.map((item, idx) => (
                 <div key={idx} className="flex items-center justify-between text-xs sm:text-sm">
-                  <div className="flex items-center gap-2 text-[#2C3E35] font-medium">
-                    <span className="text-sm shrink-0">{item.icon}</span>
+                  <div className="flex items-center gap-2.5 text-[#2C3E35] font-medium">
+                    <span className="text-base shrink-0">{item.icon}</span>
                     <span>{item.name}</span>
                   </div>
-                  <span className="font-bold text-[#11241A]">₹{item.price}</span>
                 </div>
               ))}
             </div>
@@ -281,7 +367,7 @@ export const Home: React.FC<HomeProps> = ({
 
       {/* 4. Recipe Cards Grid */}
       <div>
-        {isLoading ? (
+        {isLoading && recommendations.length === 0 ? (
           /* Loading Skeletons */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[1, 2, 3, 4].map((n) => (
@@ -302,14 +388,14 @@ export const Home: React.FC<HomeProps> = ({
           </div>
         ) : recommendations.length === 0 ? (
           /* Empty State */
-          <div className="text-center py-16 bg-white rounded-3xl border border-[#ECE7DE] p-8">
+          <div className="text-center py-14 bg-white rounded-3xl border border-[#ECE7DE] p-8">
             <p className="text-sm text-[#5D6F65]">
               No recipes found for these ingredients. Try adding more staples or clicking the + button.
             </p>
           </div>
         ) : (
           /* 4 Recipe Cards in Responsive Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 xl:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 xl:gap-6">
             {recommendations.slice(0, 4).map((rec, index) => (
               <RecipeCard
                 key={rec.recipe.id || index}

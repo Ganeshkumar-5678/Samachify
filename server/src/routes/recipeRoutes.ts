@@ -12,6 +12,7 @@ import {
   getMealPlan,
   updateMealPlan,
   generateGroceryList,
+  identifyFoodPhoto,
 } from '../controllers/recipeController.js';
 
 const router = Router();
@@ -28,5 +29,6 @@ router.get('/cooking/session/:id', getCookingSession);
 router.get('/mealplan', getMealPlan);
 router.post('/mealplan', updateMealPlan);
 router.post('/mealplan/grocery', generateGroceryList);
+router.all('/vision/identify', identifyFoodPhoto);
 
 export default router;

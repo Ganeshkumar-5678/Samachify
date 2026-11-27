@@ -19,7 +19,7 @@ export function getVerifiedGroqModel(): string {
   if (configured && (SUPPORTED_GROQ_MODELS as readonly string[]).includes(configured)) {
     return configured;
   }
-  return 'llama-3.3-70b-versatile';
+  return 'qwen/qwen3.8-27b';
 }
 
 let currentApiKey: string | null = null;
