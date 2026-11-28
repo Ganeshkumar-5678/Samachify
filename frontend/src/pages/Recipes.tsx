@@ -71,7 +71,13 @@ export const Recipes: React.FC<RecipesProps> = ({
   ]);
 
   // Results & Loading State
-  const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>([]);
+  const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>(() => {
+    try {
+      const cached = localStorage.getItem('samachify_cached_recs');
+      if (cached) return JSON.parse(cached);
+    } catch {}
+    return [];
+  });
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [groqMeta, setGroqMeta] = useState<{ groqUsed: boolean; groqConfigured: boolean } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -118,6 +124,11 @@ export const Recipes: React.FC<RecipesProps> = ({
       });
 
       setRecommendations(response.recommendations || []);
+      try {
+        if (response.recommendations?.length) {
+          localStorage.setItem('samachify_cached_recs', JSON.stringify(response.recommendations));
+        }
+      } catch {}
       setGroqMeta({
         groqUsed: response.metadata.groqUsed,
         groqConfigured: response.metadata.groqConfigured,

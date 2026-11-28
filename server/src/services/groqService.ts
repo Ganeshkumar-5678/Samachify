@@ -17,7 +17,7 @@ export const SUPPORTED_GROQ_MODELS = [
 
 export function getVerifiedGroqModel(): string {
   const configured = process.env.GROQ_MODEL?.trim();
-  if (configured && (SUPPORTED_GROQ_MODELS as readonly string[]).includes(configured)) {
+  if (configured && configured !== 'llama-3.3-70b-versatile' && (SUPPORTED_GROQ_MODELS as readonly string[]).includes(configured)) {
     return configured;
   }
   return 'qwen/qwen3.8-27b';
@@ -189,35 +189,16 @@ Generate a complete, delicious recipe that strictly utilizes these ingredients. 
 }`;
 
   try {
-    let completion;
-    try {
-      completion = await client.chat.completions.create({
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.3,
-        max_tokens: 950,
-        response_format: { type: 'json_object' },
-      });
-    } catch (modelErr: any) {
-      if (modelErr?.status === 404 || modelErr?.message?.includes('model_not_found') || modelErr?.message?.includes('does not exist')) {
-        console.warn(`[GroqService] Model ${model} not available in this Groq account. Retrying with qwen/qwen3.8-27b...`);
-        completion = await client.chat.completions.create({
-          model: 'qwen/qwen3.8-27b',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-          temperature: 0.3,
-          max_tokens: 950,
-          response_format: { type: 'json_object' },
-        });
-      } else {
-        throw modelErr;
-      }
-    }
+    const completion = await client.chat.completions.create({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      temperature: 0.3,
+      max_tokens: 450,
+      response_format: { type: 'json_object' },
+    });
 
     const content = completion.choices[0]?.message?.content;
     if (!content) {
@@ -324,34 +305,16 @@ Cuisine: ${cuisineStr}
 Return JSON with "recipes": [ ... ${count} distinct recipes ... ]`;
 
   try {
-    let completion;
-    try {
-      completion = await client.chat.completions.create({
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.3,
-        max_tokens: 1200,
-        response_format: { type: 'json_object' },
-      });
-    } catch (modelErr: any) {
-      if (modelErr?.status === 404 || modelErr?.message?.includes('model_not_found') || modelErr?.message?.includes('does not exist')) {
-        completion = await client.chat.completions.create({
-          model: 'qwen/qwen3.8-27b',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-          temperature: 0.3,
-          max_tokens: 1200,
-          response_format: { type: 'json_object' },
-        });
-      } else {
-        throw modelErr;
-      }
-    }
+    const completion = await client.chat.completions.create({
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      temperature: 0.3,
+      max_tokens: 500,
+      response_format: { type: 'json_object' },
+    });
 
     const content = completion.choices[0]?.message?.content;
     if (!content) return [];

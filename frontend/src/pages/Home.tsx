@@ -27,7 +27,13 @@ export const Home: React.FC<HomeProps> = ({
   onUserIngredientsChange,
   pantryStaples,
 }) => {
-  const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>([]);
+  const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>(() => {
+    try {
+      const cached = localStorage.getItem('samachify_cached_recs');
+      if (cached) return JSON.parse(cached);
+    } catch {}
+    return [];
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingMore, setIsGeneratingMore] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -63,6 +69,9 @@ export const Home: React.FC<HomeProps> = ({
 
       if (response && response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
+        try {
+          localStorage.setItem('samachify_cached_recs', JSON.stringify(response.recommendations));
+        } catch {}
       }
     } catch (err: any) {
       console.error('Error fetching recipes:', err);
@@ -115,7 +124,7 @@ export const Home: React.FC<HomeProps> = ({
     if (activeCategory === 'Dinner') return rec.recipe.mealType === 'Dinner';
     if (activeCategory === 'Quick (< 25m)') {
       const totalTime = (rec.recipe.prepTimeMinutes || 10) + (rec.recipe.cookTimeMinutes || 10);
-      return totalTime <= 25;
+      return totalTime < 25;
     }
     if (activeCategory === 'Vegetarian') {
       return (rec.recipe.dietaryLabels || []).some((l) => l.toLowerCase().includes('veg'));
@@ -124,9 +133,9 @@ export const Home: React.FC<HomeProps> = ({
   });
 
   const displayedRecommendations =
-    filteredRecommendations.length > 0
-      ? filteredRecommendations
-      : recommendations;
+    activeCategory === 'All'
+      ? recommendations
+      : filteredRecommendations;
 
   // Handle remove ingredient chip
   const handleRemoveChip = (indexToRemove: number) => {

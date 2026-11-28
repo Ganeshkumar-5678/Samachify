@@ -93,7 +93,7 @@ export async function recommendRecipes(req: Request, res: Response) {
     // If Groq is configured, generate personalized recipes matching the user's ingredients
     if (isGroqConfigured()) {
       try {
-        const timeoutPromise = new Promise<Recipe[] | null>((resolve) => setTimeout(() => resolve(null), 4500));
+        const timeoutPromise = new Promise<Recipe[] | null>((resolve) => setTimeout(() => resolve(null), 1000));
         const groqRecipes = await Promise.race([
           generateMultipleRecipesWithGroq(
             userIngredients,
@@ -111,17 +111,9 @@ export async function recommendRecipes(req: Request, res: Response) {
             evaluatedList.unshift(evaluatedGroq);
           }
           groqRecipeAdded = true;
-        } else {
-          // Fallback to single recipe generation if array wasn't returned
-          const singleRecipe = await generateRecipeWithGroq(userIngredients, pantryStaples, equipment, preferences);
-          if (singleRecipe) {
-            dynamicRecipeCache.set(singleRecipe.id, singleRecipe);
-            evaluatedList.unshift(evaluateRecipe(singleRecipe, userIngredients, pantryStaples));
-            groqRecipeAdded = true;
-          }
         }
       } catch (err) {
-        console.warn('[Recommend] Groq recipe generation failed, continuing with curated:', err);
+        // Continue cleanly with instant curated matches
       }
     }
 
