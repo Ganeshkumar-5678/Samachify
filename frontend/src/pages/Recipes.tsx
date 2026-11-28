@@ -73,7 +73,7 @@ export const Recipes: React.FC<RecipesProps> = ({
   // Results & Loading State
   const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>(() => {
     try {
-      const cached = localStorage.getItem('samachify_cached_recs_v3');
+      const cached = localStorage.getItem('samachify_cached_recs_v4');
       if (cached) return JSON.parse(cached);
     } catch {}
     return [];
@@ -126,7 +126,7 @@ export const Recipes: React.FC<RecipesProps> = ({
       setRecommendations(response.recommendations || []);
       try {
         if (response.recommendations?.length) {
-          localStorage.setItem('samachify_cached_recs_v3', JSON.stringify(response.recommendations));
+          localStorage.setItem('samachify_cached_recs_v4', JSON.stringify(response.recommendations));
         }
       } catch {}
       setGroqMeta({

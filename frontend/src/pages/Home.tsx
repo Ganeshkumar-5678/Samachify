@@ -29,7 +29,7 @@ export const Home: React.FC<HomeProps> = ({
 }) => {
   const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>(() => {
     try {
-      const cached = localStorage.getItem('samachify_cached_recs_v3');
+      const cached = localStorage.getItem('samachify_cached_recs_v4');
       if (cached) return JSON.parse(cached);
     } catch {}
     return [];
@@ -70,7 +70,7 @@ export const Home: React.FC<HomeProps> = ({
       if (response && response.recommendations && response.recommendations.length > 0) {
         setRecommendations(response.recommendations);
         try {
-          localStorage.setItem('samachify_cached_recs_v3', JSON.stringify(response.recommendations));
+          localStorage.setItem('samachify_cached_recs_v4', JSON.stringify(response.recommendations));
         } catch {}
       }
     } catch (err: any) {

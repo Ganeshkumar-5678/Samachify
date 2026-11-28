@@ -14,29 +14,24 @@ interface DishImageEntry {
 export const VERIFIED_DISH_IMAGES: DishImageEntry[] = [
   // --- 1. RICE DISHES ---
   {
-    tags: ['tomato rice', 'thakkali sadam', 'tomato pulao', 'south indian tomato rice', 'spicy tomato rice', 'tangy tomato rice'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Tomato_Rice_up-close_%281862224148%29.jpg/960px-Tomato_Rice_up-close_%281862224148%29.jpg',
+    tags: ['tomato rice', 'thakkali sadam', 'tomato pulao', 'south indian tomato rice', 'tangy tomato rice'],
+    url: '/assets/recipes/tomato_rice.jpg',
     dishName: 'South Indian Tomato Rice'
   },
   {
-    tags: ['spiced tomato potato rice', 'spicy tomato potato rice'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Potato_fry_Andhra_Style.jpg/960px-Potato_fry_Andhra_Style.jpg',
-    dishName: 'Spiced Tomato Potato Rice'
-  },
-  {
-    tags: ['tomato potato rice', 'potato tomato rice', 'thakkali urulai sadam'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg',
+    tags: ['tomato potato rice', 'potato tomato rice', 'thakkali urulai sadam', 'spiced tomato potato rice', 'spicy tomato potato rice'],
+    url: '/assets/recipes/tomato_potato_rice.jpg',
     dishName: 'Tomato Potato Rice'
   },
   {
-    tags: ['potato rice', 'aloo rice', 'potato pulao', 'aloo pulao', 'spicy potato rice', 'masala potato rice'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Potato_fry_Andhra_Style.jpg/960px-Potato_fry_Andhra_Style.jpg',
-    dishName: 'Spiced Potato Masala Rice'
+    tags: ['one-pot masala rice', 'one pot masala rice', 'masala rice', 'spiced rice', 'tawa pulao'],
+    url: '/assets/recipes/one_pot_masala_rice.jpg',
+    dishName: 'One-Pot Masala Rice'
   },
   {
-    tags: ['one-pot masala rice', 'masala rice', 'spiced rice', 'tawa pulao', 'khichdi'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Tawa_pulao_and_boondi_raita.JPG/960px-Tawa_pulao_and_boondi_raita.JPG',
-    dishName: 'One-Pot Masala Rice'
+    tags: ['spicy potato rice', 'potato rice', 'aloo rice', 'potato pulao', 'aloo pulao', 'masala potato rice'],
+    url: '/assets/recipes/spicy_potato_rice.jpg',
+    dishName: 'Spiced Potato Masala Rice'
   },
   {
     tags: ['veg fried rice', 'vegetable fried rice', 'chinese fried rice', 'fried rice'],
@@ -72,12 +67,12 @@ export const VERIFIED_DISH_IMAGES: DishImageEntry[] = [
   },
   {
     tags: ['potato curry', 'aloo curry', 'urulaikizhangu kulambu', 'aloo masala', 'spicy potato curry', 'homestyle potato curry'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Potato_curry_%283278761476%29.jpg/960px-Potato_curry_%283278761476%29.jpg',
+    url: '/assets/recipes/potato_curry.jpg',
     dishName: 'Homestyle Potato Curry'
   },
   {
     tags: ['potato fry', 'aloo fry', 'potato roast', 'crispy potato fry', 'urulaikizhangu varuval', 'aloo roast'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Potato_fry_Andhra_Style.jpg/960px-Potato_fry_Andhra_Style.jpg',
+    url: '/assets/recipes/potato_fry.jpg',
     dishName: 'Crispy South Indian Potato Roast'
   },
   {
@@ -172,11 +167,14 @@ export function getVerifiedDishImage(
   if (hasEgg && isCurry) {
     return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Egg_curry_pic.jpg/960px-Egg_curry_pic.jpg';
   }
+  if (hasRice && hasTomato && hasPotato) {
+    return '/assets/recipes/tomato_potato_rice.jpg';
+  }
   if (hasRice && hasTomato) {
-    return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Tomato_Rice_up-close_%281862224148%29.jpg/960px-Tomato_Rice_up-close_%281862224148%29.jpg';
+    return '/assets/recipes/tomato_rice.jpg';
   }
   if (hasRice && hasPotato) {
-    return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Tawa_pulao_and_boondi_raita.JPG/960px-Tawa_pulao_and_boondi_raita.JPG';
+    return '/assets/recipes/spicy_potato_rice.jpg';
   }
   if (hasRice && titleLower.includes('lemon')) {
     return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Lemon_Rice_in_Kerala.jpg/960px-Lemon_Rice_in_Kerala.jpg';
@@ -185,10 +183,10 @@ export function getVerifiedDishImage(
     return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Vegetable_fried_rice_from_Kerala.jpg/960px-Vegetable_fried_rice_from_Kerala.jpg';
   }
   if (hasPotato && isFry) {
-    return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Potato_fry_Andhra_Style.jpg/960px-Potato_fry_Andhra_Style.jpg';
+    return '/assets/recipes/potato_fry.jpg';
   }
   if (hasPotato && isCurry) {
-    return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Potato_curry_%283278761476%29.jpg/960px-Potato_curry_%283278761476%29.jpg';
+    return '/assets/recipes/potato_curry.jpg';
   }
   if (hasRice) {
     return CATEGORY_FALLBACKS.rice;

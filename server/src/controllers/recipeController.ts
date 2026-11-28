@@ -14,7 +14,9 @@ const dynamicRecipeCache: Map<string, Recipe> = new Map();
 
 // Initialize dynamic recipe cache with curated recipes and verified images
 CURATED_RECIPES.forEach((r) => {
-  r.imageUrl = getVerifiedDishImage(r.title, r.ingredients, r.description);
+  if (!r.imageUrl || !r.imageUrl.startsWith('/assets/')) {
+    r.imageUrl = getVerifiedDishImage(r.title, r.ingredients, r.description);
+  }
   dynamicRecipeCache.set(r.id, r);
 });
 
@@ -84,7 +86,9 @@ export async function recommendRecipes(req: Request, res: Response) {
     });
 
     const evaluatedList = CURATED_RECIPES.map((recipe) => {
-      recipe.imageUrl = getVerifiedDishImage(recipe.title, recipe.ingredients, recipe.description);
+      if (!recipe.imageUrl || !recipe.imageUrl.startsWith('/assets/')) {
+        recipe.imageUrl = getVerifiedDishImage(recipe.title, recipe.ingredients, recipe.description);
+      }
       return evaluateRecipe(recipe, userIngredients, pantryStaples);
     });
 
@@ -120,7 +124,9 @@ export async function recommendRecipes(req: Request, res: Response) {
     // Rank and filter recommendations
     const ranked = rankRecommendations(evaluatedList, preferences);
     ranked.forEach((r) => {
-      r.recipe.imageUrl = getVerifiedDishImage(r.recipe.title, r.recipe.ingredients, r.recipe.description);
+      if (!r.recipe.imageUrl || !r.recipe.imageUrl.startsWith('/assets/')) {
+        r.recipe.imageUrl = getVerifiedDishImage(r.recipe.title, r.recipe.ingredients, r.recipe.description);
+      }
     });
 
     return res.json({

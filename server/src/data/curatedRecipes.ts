@@ -116,7 +116,7 @@ export const CURATED_RECIPES: Recipe[] = [
     allergenInfo: ['Mustard'],
     safetyAdvice: 'Ensure cooked rice is consumed fresh or cooled and refrigerated within 2 hours.',
     storageAdvice: 'Keeps well refrigerated in an airtight container for up to 2 days.',
-    imageUrl: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/assets/recipes/tomato_rice.jpg',
     tips: [
       'Use cooled or day-old cooked rice so the grains stay separate and do not get mushy.',
       'A pinch of jaggery balances the natural acidity of country tomatoes.'
@@ -195,7 +195,7 @@ export const CURATED_RECIPES: Recipe[] = [
     allergenInfo: [],
     safetyAdvice: 'Ensure cooked rice is consumed fresh or refrigerated promptly.',
     storageAdvice: 'Keeps well refrigerated in an airtight container for up to 2 days.',
-    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/assets/recipes/tomato_potato_rice.jpg',
     tips: [
       'Parboiling potato cubes in lightly salted water cuts cooking time in half.',
       'A dash of ghee at the finish elevates the aroma.'
@@ -273,7 +273,7 @@ export const CURATED_RECIPES: Recipe[] = [
     allergenInfo: [],
     safetyAdvice: 'Serve hot off the skillet.',
     storageAdvice: 'Refrigerate in an airtight container for up to 2 days.',
-    imageUrl: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/assets/recipes/spicy_potato_rice.jpg',
     tips: [
       'Roasting potatoes in a wide pan without crowding ensures maximum crispiness.',
       'Squeeze a wedge of lemon before serving for extra punch.'
@@ -352,7 +352,7 @@ export const CURATED_RECIPES: Recipe[] = [
     allergenInfo: [],
     safetyAdvice: 'Serve warm.',
     storageAdvice: 'Store in refrigerator for up to 2 days.',
-    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/assets/recipes/one_pot_masala_rice.jpg',
     tips: ['Toss with fresh coriander or squeeze fresh lemon juice at the end for vibrant flavor.'],
     estimatedCostInr: 45
   },
@@ -1212,7 +1212,7 @@ export const CURATED_RECIPES: Recipe[] = [
     allergenInfo: [],
     safetyAdvice: 'Ensure potatoes are fully fork-tender before serving.',
     storageAdvice: 'Refrigerate in a sealed container for up to 3 days.',
-    imageUrl: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '/assets/recipes/potato_curry.jpg',
     tips: ['Crushing a few cooked potato pieces gives the curry a naturally thick, luscious texture.'],
     estimatedCostInr: 60
   }
