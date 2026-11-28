@@ -19,13 +19,18 @@ export const VERIFIED_DISH_IMAGES: DishImageEntry[] = [
     dishName: 'South Indian Tomato Rice'
   },
   {
-    tags: ['tomato potato rice', 'spicy tomato potato rice', 'potato tomato rice', 'thakkali urulai sadam'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Tawa_pulao_and_boondi_raita.JPG/960px-Tawa_pulao_and_boondi_raita.JPG',
+    tags: ['spiced tomato potato rice', 'spicy tomato potato rice'],
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Potato_fry_Andhra_Style.jpg/960px-Potato_fry_Andhra_Style.jpg',
     dishName: 'Spiced Tomato Potato Rice'
   },
   {
+    tags: ['tomato potato rice', 'potato tomato rice', 'thakkali urulai sadam'],
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg',
+    dishName: 'Tomato Potato Rice'
+  },
+  {
     tags: ['potato rice', 'aloo rice', 'potato pulao', 'aloo pulao', 'spicy potato rice', 'masala potato rice'],
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Tawa_pulao_and_boondi_raita.JPG/960px-Tawa_pulao_and_boondi_raita.JPG',
+    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Potato_fry_Andhra_Style.jpg/960px-Potato_fry_Andhra_Style.jpg',
     dishName: 'Spiced Potato Masala Rice'
   },
   {
