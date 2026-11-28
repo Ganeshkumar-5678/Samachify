@@ -83,9 +83,10 @@ export async function recommendRecipes(req: Request, res: Response) {
       };
     });
 
-    const evaluatedList = CURATED_RECIPES.map((recipe) =>
-      evaluateRecipe(recipe, userIngredients, pantryStaples)
-    );
+    const evaluatedList = CURATED_RECIPES.map((recipe) => {
+      recipe.imageUrl = getVerifiedDishImage(recipe.title, recipe.ingredients, recipe.description);
+      return evaluateRecipe(recipe, userIngredients, pantryStaples);
+    });
 
     let groqRecipeAdded = false;
 
@@ -126,6 +127,9 @@ export async function recommendRecipes(req: Request, res: Response) {
 
     // Rank and filter recommendations
     const ranked = rankRecommendations(evaluatedList, preferences);
+    ranked.forEach((r) => {
+      r.recipe.imageUrl = getVerifiedDishImage(r.recipe.title, r.recipe.ingredients, r.recipe.description);
+    });
 
     return res.json({
       success: true,
@@ -184,8 +188,14 @@ export async function generateMoreRecipes(req: Request, res: Response) {
 
     if (freshRecipes.length === 0) {
       // Fallback: pick diverse curated recipes
-      const allEvaluated = CURATED_RECIPES.map((r) => evaluateRecipe(r, userIngredients, pantryStaples));
+      const allEvaluated = CURATED_RECIPES.map((r) => {
+        r.imageUrl = getVerifiedDishImage(r.title, r.ingredients, r.description);
+        return evaluateRecipe(r, userIngredients, pantryStaples);
+      });
       const ranked = rankRecommendations(allEvaluated, preferences);
+      ranked.forEach((r) => {
+        r.recipe.imageUrl = getVerifiedDishImage(r.recipe.title, r.recipe.ingredients, r.recipe.description);
+      });
       return res.json({
         success: true,
         recommendations: ranked.slice(0, 4),
@@ -193,10 +203,14 @@ export async function generateMoreRecipes(req: Request, res: Response) {
     }
 
     for (const r of freshRecipes) {
+      r.imageUrl = getVerifiedDishImage(r.title, r.ingredients, r.description);
       dynamicRecipeCache.set(r.id, r);
     }
 
-    const evaluated = freshRecipes.map((r) => evaluateRecipe(r, userIngredients, pantryStaples));
+    const evaluated = freshRecipes.map((r) => {
+      r.imageUrl = getVerifiedDishImage(r.title, r.ingredients, r.description);
+      return evaluateRecipe(r, userIngredients, pantryStaples);
+    });
     return res.json({
       success: true,
       recommendations: evaluated,
@@ -218,6 +232,7 @@ export async function getRecipeById(req: Request, res: Response) {
     return res.status(404).json({ error: `Recipe with ID '${id}' not found` });
   }
 
+  recipe.imageUrl = getVerifiedDishImage(recipe.title, recipe.ingredients, recipe.description);
   return res.json({ recipe });
 }
 
