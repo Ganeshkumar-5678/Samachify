@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X, Clock, BarChart2, IndianRupee, Users, Plus, Minus,
+  X, Clock, BarChart2, Users, Plus, Minus,
   Bookmark, CalendarPlus, Printer, Check, AlertCircle, Sparkles, Shield,
   Play, ChevronLeft, ChevronRight, RotateCcw, AlertTriangle
 } from 'lucide-react';
@@ -238,14 +238,14 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
 
             <div className="space-y-1">
               <div className="flex items-center justify-center gap-1 text-xs text-deep-muted font-semibold">
-                <IndianRupee className="w-3.5 h-3.5 text-spice" />
-                <span>Estimated Cost</span>
+                <Sparkles className="w-3.5 h-3.5 text-spice" />
+                <span>Cuisine</span>
               </div>
-              <p className="text-base font-bold text-forest">
-                ₹{Math.round((recipe.estimated_total_cost_inr || recipe.estimatedCostInr || 45) * scaleRatio)}
+              <p className="text-base font-bold text-forest line-clamp-1">
+                {recipe.cuisine || 'Home Style'}
               </p>
               <p className="text-[11px] text-deep-subtle">
-                ~₹{Math.round(recipe.estimated_cost_per_serving_inr || ((recipe.estimated_total_cost_inr || recipe.estimatedCostInr || 45) / (recipe.servings || 2)))} / serving
+                {recipe.region || 'Authentic'}
               </p>
             </div>
 
@@ -462,7 +462,7 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
                           </span>
                         ) : (
                           <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">
-                            ~₹{Math.round((ing.estimated_cost_inr || 10) * scaleRatio)}
+                            Missing item
                           </span>
                         )}
                       </div>

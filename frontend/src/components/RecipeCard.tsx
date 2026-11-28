@@ -36,11 +36,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     (recipe.prepTimeMinutes || recipe.prep_time_minutes || 10) +
     (recipe.cookTimeMinutes || recipe.cook_time_minutes || 10);
 
-  const cost =
-    recipe.estimatedCostInr ||
-    recipe.estimated_total_cost_inr ||
-    45;
-
   const handleCardClick = () => {
     onSelectRecipe(recipe);
   };
@@ -122,20 +117,31 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             {recipe.title}
           </h3>
 
-          {/* Cooking Time & Difficulty */}
-          <div className="flex items-center gap-1.5 text-xs text-[#5D6F65] font-medium mt-1.5">
+          {/* Cooking Time, Difficulty & Servings */}
+          <div className="flex items-center gap-1.5 text-xs text-[#5D6F65] font-medium mt-1.5 flex-wrap">
             <Clock className="w-3.5 h-3.5 shrink-0 text-[#5D6F65]" />
             <span>{totalTime} mins</span>
             <span className="text-[#A8B5AE]">•</span>
             <span>{recipe.difficulty}</span>
+            {recipe.servings ? (
+              <>
+                <span className="text-[#A8B5AE]">•</span>
+                <span>{recipe.servings} servings</span>
+              </>
+            ) : null}
           </div>
 
-          {/* Available Ingredients Indicator Pill */}
-          <div className="mt-3">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FCEBD8] text-[#B95A00] text-xs font-bold">
+          {/* Available / Missing Ingredients Indicators */}
+          <div className="mt-3 flex items-center gap-1.5 flex-wrap">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FCEBD8] text-[#B95A00] text-xs font-bold">
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>{usesYourIngredients ? 'Uses your ingredients' : 'Uses most ingredients'}</span>
             </span>
+            {missingIngredients && missingIngredients.length > 0 && !canCookWithoutShopping && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-stone-100 text-[#5D6F65] text-[11px] font-semibold border border-stone-200">
+                +{missingIngredients.length} missing
+              </span>
+            )}
           </div>
 
           {/* Short Description */}

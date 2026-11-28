@@ -124,6 +124,239 @@ export const CURATED_RECIPES: Recipe[] = [
     estimatedCostInr: 45
   },
 
+  // 1b. Tomato Potato Rice (Thakkali Urulai Sadam)
+  {
+    id: 'tomato-potato-rice',
+    title: 'Tomato Potato Rice',
+    description: 'Wholesome, comforting one-pot rice combining spiced golden potatoes, juicy ripe tomatoes, sliced onions, and aromatic chili seasoning.',
+    cuisine: 'Tamil Nadu',
+    region: 'South India',
+    mealType: 'Lunch',
+    provenance: 'curated',
+    prepTimeMinutes: 10,
+    cookTimeMinutes: 20,
+    difficulty: 'Easy',
+    servings: 3,
+    equipment: ['Kadai / Heavy-bottom Skillet', 'Spatula', 'Chef Knife'],
+    ingredients: [
+      { name: 'Rice', quantity: 200, unit: 'g', isOptional: false, substitutions: ['Brown Rice', 'Millets'] },
+      { name: 'Potato', quantity: 200, unit: 'g', isOptional: false, substitutions: ['Sweet Potato'] },
+      { name: 'Tomato', quantity: 200, unit: 'g', isOptional: false, substitutions: ['Tomato Puree'] },
+      { name: 'Onion', quantity: 100, unit: 'g', isOptional: false, substitutions: ['Shallots'] },
+      { name: 'Chilli Powder', quantity: 1, unit: 'tsp', isOptional: false, substitutions: ['Paprika'] },
+      { name: 'Cooking Oil', quantity: 2, unit: 'tbsp', isOptional: false, substitutions: ['Ghee'] },
+      { name: 'Salt', quantity: 1, unit: 'tsp', isOptional: false, substitutions: [] }
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        instruction: 'Peel and cube potatoes into 1/2-inch cubes. Finely chop onions and ripe tomatoes.',
+        visualType: 'chop',
+        ingredients: [{ name: 'Potato', quantity: 200, unit: 'g' }, { name: 'Onion', quantity: 100, unit: 'g' }, { name: 'Tomato', quantity: 200, unit: 'g' }],
+        equipment: ['Chef Knife', 'Cutting Board'],
+        durationMinutes: 4,
+        donenessCue: 'Potatoes cubed uniformly and onions finely sliced'
+      },
+      {
+        stepNumber: 2,
+        instruction: 'Heat 2 tablespoons oil in a kadai. Sauté onions until translucent, then add potato cubes and sauté for 5 minutes until edges are lightly browned.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Cooking Oil', quantity: 2, unit: 'tbsp' }, { name: 'Onion', quantity: 100, unit: 'g' }, { name: 'Potato', quantity: 200, unit: 'g' }],
+        equipment: ['Kadai / Heavy-bottom Skillet', 'Spatula'],
+        heatLevel: 'medium',
+        durationMinutes: 5,
+        timerSeconds: 300,
+        donenessCue: 'Potatoes lightly golden and onions fragrant'
+      },
+      {
+        stepNumber: 3,
+        instruction: 'Add chopped tomatoes, chilli powder, and salt. Cook covered for 6 minutes until tomatoes turn mushy and potatoes become fork-tender.',
+        visualType: 'simmer',
+        ingredients: [{ name: 'Tomato', quantity: 200, unit: 'g' }, { name: 'Chilli Powder', quantity: 1, unit: 'tsp' }, { name: 'Salt', quantity: 1, unit: 'tsp' }],
+        equipment: ['Kadai / Heavy-bottom Skillet'],
+        heatLevel: 'medium',
+        durationMinutes: 6,
+        timerSeconds: 360,
+        donenessCue: 'Thick, jammy spiced tomato gravy coating tender potato cubes'
+      },
+      {
+        stepNumber: 4,
+        instruction: 'Add cooked rice to the pan. Gently fold together with a spatula over low heat until evenly coated and steaming hot.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Rice', quantity: 200, unit: 'g' }],
+        equipment: ['Kadai / Heavy-bottom Skillet', 'Spatula'],
+        heatLevel: 'low',
+        durationMinutes: 3,
+        timerSeconds: 180,
+        donenessCue: 'Rice grains separate, fragrant, and uniformly crimson-tinted'
+      }
+    ],
+    dietaryLabels: ['Vegetarian', 'Vegan', 'Gluten-Free'],
+    allergenInfo: [],
+    safetyAdvice: 'Ensure cooked rice is consumed fresh or refrigerated promptly.',
+    storageAdvice: 'Keeps well refrigerated in an airtight container for up to 2 days.',
+    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+    tips: [
+      'Parboiling potato cubes in lightly salted water cuts cooking time in half.',
+      'A dash of ghee at the finish elevates the aroma.'
+    ],
+    estimatedCostInr: 50
+  },
+
+  // 1c. Spicy Potato Rice (Masala Aloo Rice)
+  {
+    id: 'spicy-potato-rice',
+    title: 'Spicy Potato Rice',
+    description: 'A fragrant skillet-tossed rice flavored with crispy browned potatoes, caramelized onions, warm chili spices, and aromatic herbs.',
+    cuisine: 'South Indian',
+    region: 'South India',
+    mealType: 'Lunch',
+    provenance: 'curated',
+    prepTimeMinutes: 8,
+    cookTimeMinutes: 18,
+    difficulty: 'Easy',
+    servings: 2,
+    equipment: ['Wide Skillet', 'Spatula', 'Chef Knife'],
+    ingredients: [
+      { name: 'Rice', quantity: 200, unit: 'g', isOptional: false, substitutions: ['Basmati Rice'] },
+      { name: 'Potato', quantity: 250, unit: 'g', isOptional: false, substitutions: [] },
+      { name: 'Onion', quantity: 100, unit: 'g', isOptional: false, substitutions: ['Shallots'] },
+      { name: 'Chilli Powder', quantity: 1.5, unit: 'tsp', isOptional: false, substitutions: ['Crushed Black Pepper'] },
+      { name: 'Cooking Oil', quantity: 2, unit: 'tbsp', isOptional: false, substitutions: ['Ghee'] },
+      { name: 'Salt', quantity: 1, unit: 'tsp', isOptional: false, substitutions: [] }
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        instruction: 'Cut potatoes into bite-sized cubes. Thinly slice the onion.',
+        visualType: 'chop',
+        ingredients: [{ name: 'Potato', quantity: 250, unit: 'g' }, { name: 'Onion', quantity: 100, unit: 'g' }],
+        equipment: ['Chef Knife', 'Cutting Board'],
+        durationMinutes: 3,
+        donenessCue: 'Uniform potato cubes for even crisping'
+      },
+      {
+        stepNumber: 2,
+        instruction: 'Heat oil in a wide skillet over medium-high flame. Add potato cubes and roast for 7-8 minutes with chili powder and salt until crisp and golden on outside.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Cooking Oil', quantity: 2, unit: 'tbsp' }, { name: 'Potato', quantity: 250, unit: 'g' }, { name: 'Chilli Powder', quantity: 1.5, unit: 'tsp' }, { name: 'Salt', quantity: 1, unit: 'tsp' }],
+        equipment: ['Wide Skillet', 'Spatula'],
+        heatLevel: 'medium',
+        durationMinutes: 8,
+        timerSeconds: 480,
+        donenessCue: 'Potatoes crispy and golden brown on all sides'
+      },
+      {
+        stepNumber: 3,
+        instruction: 'Push potatoes to side of pan, add onions, and sauté for 3 minutes until caramelized and fragrant.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Onion', quantity: 100, unit: 'g' }],
+        equipment: ['Wide Skillet', 'Spatula'],
+        heatLevel: 'medium',
+        durationMinutes: 3,
+        timerSeconds: 180,
+        donenessCue: 'Onions deep golden and sweet'
+      },
+      {
+        stepNumber: 4,
+        instruction: 'Tip in the cooked rice and toss vigorously on high heat for 2 minutes until every grain is infused with the spicy potato aromatics.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Rice', quantity: 200, unit: 'g' }],
+        equipment: ['Wide Skillet', 'Spatula'],
+        heatLevel: 'high',
+        durationMinutes: 2,
+        timerSeconds: 120,
+        donenessCue: 'Rice piping hot and lightly toasted'
+      }
+    ],
+    dietaryLabels: ['Vegetarian', 'Vegan', 'Gluten-Free'],
+    allergenInfo: [],
+    safetyAdvice: 'Serve hot off the skillet.',
+    storageAdvice: 'Refrigerate in an airtight container for up to 2 days.',
+    imageUrl: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
+    tips: [
+      'Roasting potatoes in a wide pan without crowding ensures maximum crispiness.',
+      'Squeeze a wedge of lemon before serving for extra punch.'
+    ],
+    estimatedCostInr: 40
+  },
+
+  // 1d. One-Pot Masala Rice
+  {
+    id: 'one-pot-masala-rice',
+    title: 'One-Pot Masala Rice',
+    description: 'Quick and delicious homestyle spiced rice loaded with diced tomatoes, onions, tender potatoes, and zesty chili masala.',
+    cuisine: 'Indian',
+    region: 'South India',
+    mealType: 'Dinner',
+    provenance: 'curated',
+    prepTimeMinutes: 10,
+    cookTimeMinutes: 15,
+    difficulty: 'Easy',
+    servings: 3,
+    equipment: ['Heavy Kadai', 'Spatula'],
+    ingredients: [
+      { name: 'Rice', quantity: 200, unit: 'g', isOptional: false, substitutions: [] },
+      { name: 'Tomato', quantity: 150, unit: 'g', isOptional: false, substitutions: [] },
+      { name: 'Potato', quantity: 150, unit: 'g', isOptional: false, substitutions: [] },
+      { name: 'Onion', quantity: 100, unit: 'g', isOptional: false, substitutions: [] },
+      { name: 'Chilli Powder', quantity: 1, unit: 'tsp', isOptional: false, substitutions: [] },
+      { name: 'Cooking Oil', quantity: 2, unit: 'tbsp', isOptional: false, substitutions: ['Ghee'] },
+      { name: 'Salt', quantity: 1, unit: 'tsp', isOptional: false, substitutions: [] }
+    ],
+    steps: [
+      {
+        stepNumber: 1,
+        instruction: 'Dice onions, tomatoes, and potatoes into small even pieces.',
+        visualType: 'chop',
+        ingredients: [{ name: 'Onion', quantity: 100, unit: 'g' }, { name: 'Tomato', quantity: 150, unit: 'g' }, { name: 'Potato', quantity: 150, unit: 'g' }],
+        equipment: ['Chef Knife', 'Cutting Board'],
+        durationMinutes: 4,
+        donenessCue: 'Vegetables diced into neat bite-sized pieces'
+      },
+      {
+        stepNumber: 2,
+        instruction: 'Heat oil in kadai, fry onions and potatoes with salt and chili powder for 5 minutes until potatoes soften.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Cooking Oil', quantity: 2, unit: 'tbsp' }, { name: 'Onion', quantity: 100, unit: 'g' }, { name: 'Potato', quantity: 150, unit: 'g' }, { name: 'Chilli Powder', quantity: 1, unit: 'tsp' }, { name: 'Salt', quantity: 1, unit: 'tsp' }],
+        equipment: ['Heavy Kadai', 'Spatula'],
+        heatLevel: 'medium',
+        durationMinutes: 5,
+        timerSeconds: 300,
+        donenessCue: 'Potatoes tender and spices aromatic'
+      },
+      {
+        stepNumber: 3,
+        instruction: 'Add diced tomatoes and cook until juicy and well blended into a rich masala base.',
+        visualType: 'simmer',
+        ingredients: [{ name: 'Tomato', quantity: 150, unit: 'g' }],
+        equipment: ['Heavy Kadai'],
+        heatLevel: 'medium',
+        durationMinutes: 4,
+        timerSeconds: 240,
+        donenessCue: 'Glossy tomato masala base'
+      },
+      {
+        stepNumber: 4,
+        instruction: 'Add cooked rice, toss gently on low heat until thoroughly combined and aromatic.',
+        visualType: 'saute',
+        ingredients: [{ name: 'Rice', quantity: 200, unit: 'g' }],
+        equipment: ['Heavy Kadai', 'Spatula'],
+        heatLevel: 'low',
+        durationMinutes: 2,
+        timerSeconds: 120,
+        donenessCue: 'Evenly spiced one-pot rice'
+      }
+    ],
+    dietaryLabels: ['Vegetarian', 'Vegan', 'Gluten-Free'],
+    allergenInfo: [],
+    safetyAdvice: 'Serve warm.',
+    storageAdvice: 'Store in refrigerator for up to 2 days.',
+    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+    tips: ['Toss with fresh coriander or squeeze fresh lemon juice at the end for vibrant flavor.'],
+    estimatedCostInr: 45
+  },
+
   // 2. TAMIL NADU - Ven Pongal (Clarified Butter & Pepper Khichdi)
   {
     id: 'ven-pongal',

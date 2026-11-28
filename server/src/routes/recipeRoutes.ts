@@ -3,6 +3,7 @@ import {
   getStatus,
   normalizeIngredientsEndpoint,
   recommendRecipes,
+  generateMoreRecipes,
   getRecipeById,
   getAllRecipes,
   saveRecipe,
@@ -20,6 +21,7 @@ const router = Router();
 router.get('/status', getStatus);
 router.all('/ingredients/normalize', normalizeIngredientsEndpoint);
 router.post('/recipes/recommend', recommendRecipes);
+router.post('/recipes/generate-more', generateMoreRecipes);
 router.get('/recipes', getAllRecipes);
 router.get('/recipes/saved', getSavedRecipes);
 router.post('/recipes/save', saveRecipe);

@@ -2,7 +2,8 @@ import { Request, Response } from 'express';
 import { RecommendRequestSchema, SaveRecipeRequestSchema, CookingSessionProgressSchema } from '../schemas/index.js';
 import { CURATED_RECIPES } from '../data/curatedRecipes.js';
 import { evaluateRecipe, rankRecommendations } from '../services/matchingService.js';
-import { generateRecipeWithGroq, isGroqConfigured, getVerifiedGroqModel } from '../services/groqService.js';
+import { generateRecipeWithGroq, generateMultipleRecipesWithGroq, isGroqConfigured, getVerifiedGroqModel } from '../services/groqService.js';
+import { getVerifiedDishImage } from '../services/imageService.js';
 import { normalizeIngredient, searchTamilIngredients } from '../utils/tamilNormalization.js';
 import { CookingSession, Recipe, SavedRecipeRecord, UserIngredient } from '../types/index.js';
 
@@ -11,8 +12,11 @@ const savedRecipesStore: Map<string, SavedRecipeRecord> = new Map();
 const cookingSessionsStore: Map<string, CookingSession> = new Map();
 const dynamicRecipeCache: Map<string, Recipe> = new Map();
 
-// Initialize dynamic recipe cache with curated recipes
-CURATED_RECIPES.forEach((r) => dynamicRecipeCache.set(r.id, r));
+// Initialize dynamic recipe cache with curated recipes and verified images
+CURATED_RECIPES.forEach((r) => {
+  r.imageUrl = getVerifiedDishImage(r.title, r.ingredients, r.description);
+  dynamicRecipeCache.set(r.id, r);
+});
 
 /**
  * Health check & status
@@ -85,24 +89,35 @@ export async function recommendRecipes(req: Request, res: Response) {
 
     let groqRecipeAdded = false;
 
-    // If Groq is configured, attempt to generate a personalized recipe
+    // If Groq is configured, generate personalized recipes matching the user's ingredients
     if (isGroqConfigured()) {
       try {
-        const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
-        const groqRecipe = await Promise.race([
-          generateRecipeWithGroq(
+        const timeoutPromise = new Promise<Recipe[] | null>((resolve) => setTimeout(() => resolve(null), 4500));
+        const groqRecipes = await Promise.race([
+          generateMultipleRecipesWithGroq(
             userIngredients,
             pantryStaples,
             equipment,
-            preferences
+            preferences,
+            2
           ),
           timeoutPromise,
         ]);
-        if (groqRecipe) {
-          dynamicRecipeCache.set(groqRecipe.id, groqRecipe);
-          const evaluatedGroq = evaluateRecipe(groqRecipe, userIngredients, pantryStaples);
-          evaluatedList.push(evaluatedGroq);
+        if (Array.isArray(groqRecipes) && groqRecipes.length > 0) {
+          for (const gr of groqRecipes) {
+            dynamicRecipeCache.set(gr.id, gr);
+            const evaluatedGroq = evaluateRecipe(gr, userIngredients, pantryStaples);
+            evaluatedList.unshift(evaluatedGroq);
+          }
           groqRecipeAdded = true;
+        } else {
+          // Fallback to single recipe generation if array wasn't returned
+          const singleRecipe = await generateRecipeWithGroq(userIngredients, pantryStaples, equipment, preferences);
+          if (singleRecipe) {
+            dynamicRecipeCache.set(singleRecipe.id, singleRecipe);
+            evaluatedList.unshift(evaluateRecipe(singleRecipe, userIngredients, pantryStaples));
+            groqRecipeAdded = true;
+          }
         }
       } catch (err) {
         console.warn('[Recommend] Groq recipe generation failed, continuing with curated:', err);
@@ -126,6 +141,69 @@ export async function recommendRecipes(req: Request, res: Response) {
   } catch (error: any) {
     console.error('[Recommend] Internal error:', error);
     return res.status(500).json({ error: error?.message || 'Error generating recommendations' });
+  }
+}
+
+/**
+ * Generate additional recipe suggestions on demand
+ */
+export async function generateMoreRecipes(req: Request, res: Response) {
+  try {
+    const parseResult = RecommendRequestSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: parseResult.error.issues,
+      });
+    }
+
+    const { ingredients, pantryStaples, equipment, preferences } = parseResult.data;
+    const userIngredients: UserIngredient[] = ingredients.map((ing) => ({
+      name: ing.name.trim(),
+      normalizedName: normalizeIngredient(ing.name).normalized,
+      quantity: ing.quantity,
+      unit: ing.unit,
+      state: ing.state,
+      notes: ing.notes,
+    }));
+
+    let freshRecipes: Recipe[] = [];
+    if (isGroqConfigured()) {
+      try {
+        freshRecipes = await generateMultipleRecipesWithGroq(
+          userIngredients,
+          pantryStaples,
+          equipment,
+          preferences,
+          3
+        );
+      } catch (err) {
+        console.warn('[GenerateMore] Groq call failed:', err);
+      }
+    }
+
+    if (freshRecipes.length === 0) {
+      // Fallback: pick diverse curated recipes
+      const allEvaluated = CURATED_RECIPES.map((r) => evaluateRecipe(r, userIngredients, pantryStaples));
+      const ranked = rankRecommendations(allEvaluated, preferences);
+      return res.json({
+        success: true,
+        recommendations: ranked.slice(0, 4),
+      });
+    }
+
+    for (const r of freshRecipes) {
+      dynamicRecipeCache.set(r.id, r);
+    }
+
+    const evaluated = freshRecipes.map((r) => evaluateRecipe(r, userIngredients, pantryStaples));
+    return res.json({
+      success: true,
+      recommendations: evaluated,
+    });
+  } catch (error: any) {
+    console.error('[GenerateMore] Error:', error);
+    return res.status(500).json({ error: error?.message || 'Error generating additional recipes' });
   }
 }
 

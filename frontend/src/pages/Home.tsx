@@ -29,7 +29,9 @@ export const Home: React.FC<HomeProps> = ({
 }) => {
   const [recommendations, setRecommendations] = useState<RecipeRecommendation[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingMore, setIsGeneratingMore] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string>('All');
 
   // Quick Add input state
   const [isAddingIngredient, setIsAddingIngredient] = useState(false);
@@ -75,6 +77,56 @@ export const Home: React.FC<HomeProps> = ({
   useEffect(() => {
     fetchRecipes();
   }, [userIngredients, pantryStaples]);
+
+  // Generate more AI recipes using Groq
+  const handleGenerateMore = async () => {
+    if (userIngredients.length === 0 || isGeneratingMore) return;
+    setIsGeneratingMore(true);
+    try {
+      const response = await api.generateMoreRecipes({
+        ingredients: userIngredients.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          unit: i.unit,
+          state: i.state,
+        })),
+        pantryStaples,
+      });
+      if (response && response.recommendations && response.recommendations.length > 0) {
+        setRecommendations((prev) => {
+          const existingIds = new Set(prev.map((r) => r.recipe.id));
+          const newOnes = response.recommendations.filter((r) => !existingIds.has(r.recipe.id));
+          return [...newOnes, ...prev];
+        });
+      }
+    } catch (err: any) {
+      console.warn('Could not generate more recipes:', err);
+    } finally {
+      setIsGeneratingMore(false);
+    }
+  };
+
+  const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Quick (< 25m)', 'Vegetarian'];
+
+  const filteredRecommendations = recommendations.filter((rec) => {
+    if (activeCategory === 'All') return true;
+    if (activeCategory === 'Breakfast') return rec.recipe.mealType === 'Breakfast';
+    if (activeCategory === 'Lunch') return rec.recipe.mealType === 'Lunch';
+    if (activeCategory === 'Dinner') return rec.recipe.mealType === 'Dinner';
+    if (activeCategory === 'Quick (< 25m)') {
+      const totalTime = (rec.recipe.prepTimeMinutes || 10) + (rec.recipe.cookTimeMinutes || 10);
+      return totalTime <= 25;
+    }
+    if (activeCategory === 'Vegetarian') {
+      return (rec.recipe.dietaryLabels || []).some((l) => l.toLowerCase().includes('veg'));
+    }
+    return true;
+  });
+
+  const displayedRecommendations =
+    filteredRecommendations.length > 0
+      ? filteredRecommendations
+      : recommendations;
 
   // Handle remove ingredient chip
   const handleRemoveChip = (indexToRemove: number) => {
@@ -350,7 +402,48 @@ export const Home: React.FC<HomeProps> = ({
         </div>
       </div>
 
-      {/* 3. Error Banner */}
+      {/* 3. Category Filter Pills & Generate More AI Button */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">
+        {/* Category Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0 scrollbar-none">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActiveCategory(cat)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 ${
+                activeCategory === cat
+                  ? 'bg-[#0B3B24] text-white shadow-xs'
+                  : 'bg-white text-[#5D6F65] border border-[#ECE7DE] hover:bg-[#F5EFE6]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Generate More AI Suggestions Button */}
+        <button
+          type="button"
+          onClick={handleGenerateMore}
+          disabled={isGeneratingMore || isLoading}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#E67E22] hover:bg-[#D35400] active:scale-95 text-white text-xs font-bold shadow-xs transition-all disabled:opacity-60 shrink-0"
+        >
+          {isGeneratingMore ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Generating AI Recipes...</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Generate More Recipes</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* 4. Error Banner */}
       {errorMsg && (
         <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-center justify-between">
           <span>{errorMsg}</span>
@@ -365,7 +458,7 @@ export const Home: React.FC<HomeProps> = ({
         </div>
       )}
 
-      {/* 4. Recipe Cards Grid */}
+      {/* 5. Recipe Cards Grid */}
       <div>
         {isLoading && recommendations.length === 0 ? (
           /* Loading Skeletons */
@@ -386,17 +479,17 @@ export const Home: React.FC<HomeProps> = ({
               </div>
             ))}
           </div>
-        ) : recommendations.length === 0 ? (
+        ) : displayedRecommendations.length === 0 ? (
           /* Empty State */
           <div className="text-center py-14 bg-white rounded-3xl border border-[#ECE7DE] p-8">
             <p className="text-sm text-[#5D6F65]">
-              No recipes found for these ingredients. Try adding more staples or clicking the + button.
+              No recipes found for this filter. Try selecting "All" or adding more ingredients.
             </p>
           </div>
         ) : (
           /* 4 Recipe Cards in Responsive Grid */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 xl:gap-6">
-            {recommendations.slice(0, 4).map((rec, index) => (
+            {displayedRecommendations.slice(0, 4).map((rec, index) => (
               <RecipeCard
                 key={rec.recipe.id || index}
                 recipe={rec.recipe}

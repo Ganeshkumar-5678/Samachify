@@ -125,10 +125,24 @@ export function evaluateRecipe(
   const totalRequired = requiredIngredients.length;
   const matchedRequiredCount = totalRequired - missingRequiredIngredients.length;
 
-  const matchPercentage =
+  let matchPercentage =
     totalRequired > 0
       ? Math.round((matchedRequiredCount / totalRequired) * 100)
       : 100;
+
+  // Crucial: Disqualify or strongly penalize recipes if a core title ingredient is missing
+  // (e.g. "Egg Curry", "Omelette", "Chicken Tikka", "Pasta" when user has NO eggs, chicken, or pasta)
+  const CORE_DISH_KEYWORDS = ['egg', 'muttai', 'omelet', 'omelette', 'chicken', 'fish', 'mutton', 'prawn', 'paneer', 'mushroom', 'pasta', 'noodle'];
+  const titleLower = recipe.title.toLowerCase();
+  for (const keyword of CORE_DISH_KEYWORDS) {
+    if (titleLower.includes(keyword)) {
+      const hasCore = matchedIngredients.some((m) => m.toLowerCase().includes(keyword));
+      if (!hasCore) {
+        // Missing the defining headline ingredient of the dish!
+        matchPercentage = Math.min(matchPercentage, 15);
+      }
+    }
+  }
 
   const canCookWithoutBuyingAnything = missingRequiredIngredients.length === 0;
 

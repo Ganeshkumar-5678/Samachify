@@ -83,6 +83,24 @@ export const api = {
     return await res.json();
   },
 
+  async generateMoreRecipes(payload: RecommendPayload): Promise<{
+    success: boolean;
+    recommendations: RecipeRecommendation[];
+  }> {
+    const res = await fetch(`${API_BASE}/recipes/generate-more`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to generate additional recipes');
+    }
+
+    return await res.json();
+  },
+
   async getRecipe(id: string): Promise<Recipe> {
     const res = await fetch(`${API_BASE}/recipes/${id}`);
     if (!res.ok) throw new Error(`Recipe ${id} not found`);
