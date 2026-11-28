@@ -2,10 +2,15 @@
   "name": "samachify",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "SAMACHIFY - Smart South Indian Cooking & Recipe Assistant",
+  "workspaces": [
+    "frontend",
+    "server"
+  ],
   "scripts": {
     "build": "npm run build --prefix server && npm run build --prefix frontend",
-    "install:all": "npm install --prefix server && npm install --prefix frontend",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix frontend",
     "start": "npm start --prefix server"
   },
   "dependencies": {

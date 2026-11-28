@@ -22,13 +22,14 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health endpoint
-app.get('/health', (req: Request, res: Response) => {
+// Health endpoints
+app.get(['/health', '/api/health'], (req: Request, res: Response) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
 
-// Mount API routes
+// Mount API routes on both /api and / so it works with and without Vercel prefix stripping
 app.use('/api', recipeRoutes);
+app.use('/', recipeRoutes);
 
 // 404 handler
 app.use((req: Request, res: Response) => {
