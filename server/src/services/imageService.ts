@@ -15,7 +15,7 @@ const VERIFIED_DISH_IMAGES: DishImageEntry[] = [
   // --- RICE DISHES ---
   {
     tags: ['tomato rice', 'thakkali sadam', 'tomato pulao', 'south indian tomato rice', 'spicy tomato rice', 'tangy tomato rice'],
-    url: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=800&q=80',
+    url: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
     dishName: 'South Indian Tomato Rice'
   },
   {
@@ -40,7 +40,7 @@ const VERIFIED_DISH_IMAGES: DishImageEntry[] = [
   },
   {
     tags: ['lemon rice', 'elamichai sadam', 'chitranna', 'yellow rice'],
-    url: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80',
+    url: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=80',
     dishName: 'Tangy Lemon Rice'
   },
   {

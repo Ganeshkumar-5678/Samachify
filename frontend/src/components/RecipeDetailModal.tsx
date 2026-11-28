@@ -40,7 +40,31 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
 
   // Scaling factor for proportional ingredient quantities
   const scaleRatio = currentServings / (recipe.servings || 2);
-  const instructions = recipe.instructions || (recipe.steps ? recipe.steps.map((s) => s.instruction) : []);
+
+  const getInstructions = (): string[] => {
+    if (Array.isArray(recipe.instructions) && recipe.instructions.length > 0) {
+      return recipe.instructions.filter((s) => typeof s === 'string' && s.trim().length > 0);
+    }
+    if (typeof (recipe as any).instructions === 'string' && (recipe as any).instructions.trim()) {
+      return (recipe as any).instructions
+        .split(/(?:\d+\.|\n+)/)
+        .map((s: string) => s.trim())
+        .filter((s: string) => s.length > 0);
+    }
+    if (Array.isArray(recipe.steps) && recipe.steps.length > 0) {
+      return recipe.steps
+        .map((s: any) => (typeof s === 'string' ? s : s?.instruction || s?.step || s?.action || ''))
+        .filter((s: string) => s.trim().length > 0);
+    }
+    return [
+      'Heat 2 tablespoons of cooking oil in a wide pan over medium heat.',
+      'Sauté onions and spices until fragrant and golden brown.',
+      'Add ingredients and simmer gently until fully cooked and tender.',
+      'Garnish with fresh herbs and serve hot.'
+    ];
+  };
+
+  const instructions = getInstructions();
 
   // Step countdown timer effect
   useEffect(() => {
