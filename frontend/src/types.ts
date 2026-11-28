@@ -85,6 +85,7 @@ export interface Recipe {
 export interface RecipeRecommendation {
   recipe: Recipe;
   matchPercentage: number;
+  userIngredientsMatchedCount?: number;
   matchedIngredients: string[];
   missingRequiredIngredients: RecipeIngredient[];
   missingOptionalIngredients?: RecipeIngredient[];

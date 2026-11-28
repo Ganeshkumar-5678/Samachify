@@ -672,6 +672,7 @@ export const CURATED_RECIPES: Recipe[] = [
     equipment: ['Kadai / Skillet', 'Spatula'],
     ingredients: [
       { name: 'Rice', quantity: 250, unit: 'g', isOptional: false, substitutions: ['Cooked Rice', 'Millets'] },
+      { name: 'Lemon', quantity: 1, unit: 'piece', isOptional: false, substitutions: ['Lemon Juice', 'Lime'] },
       { name: 'Cooking Oil', quantity: 2, unit: 'tbsp', isOptional: false, substitutions: ['Gingelly Oil', 'Groundnut Oil'] },
       { name: 'Mustard Seeds', quantity: 1, unit: 'tsp', isOptional: false, substitutions: [] },
       { name: 'Green Chilli', quantity: 2, unit: 'pieces', isOptional: false, substitutions: [] },
@@ -946,6 +947,7 @@ export const CURATED_RECIPES: Recipe[] = [
     equipment: ['Wok / Wide Skillet', 'Spatula'],
     ingredients: [
       { name: 'Rice', quantity: 250, unit: 'g', isOptional: false, substitutions: ['Jasmine Rice', 'Basmati Rice'] },
+      { name: 'Mixed Vegetables', quantity: 150, unit: 'g', isOptional: false, substitutions: ['Carrot', 'Beans', 'Cabbage', 'Peas'] },
       { name: 'Onion', quantity: 100, unit: 'g', isOptional: false, substitutions: ['Spring Onion'] },
       { name: 'Chili Powder', quantity: 1, unit: 'tsp', isOptional: false, substitutions: ['Black Pepper', 'Green Chilli'] },
       { name: 'Garlic', quantity: 4, unit: 'cloves', isOptional: true, substitutions: ['Garlic Paste'], estimated_cost_inr: 5 },

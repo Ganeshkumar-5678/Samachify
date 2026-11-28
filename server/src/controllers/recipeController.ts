@@ -93,7 +93,7 @@ export async function recommendRecipes(req: Request, res: Response) {
     // If Groq is configured, generate personalized recipes matching the user's ingredients
     if (isGroqConfigured()) {
       try {
-        const timeoutPromise = new Promise<Recipe[] | null>((resolve) => setTimeout(() => resolve(null), 1000));
+        const timeoutPromise = new Promise<Recipe[] | null>((resolve) => setTimeout(() => resolve(null), 3500));
         const groqRecipes = await Promise.race([
           generateMultipleRecipesWithGroq(
             userIngredients,

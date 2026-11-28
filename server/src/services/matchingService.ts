@@ -130,16 +130,47 @@ export function evaluateRecipe(
       ? Math.round((matchedRequiredCount / totalRequired) * 100)
       : 100;
 
-  // Crucial: Disqualify or strongly penalize recipes if a core title ingredient is missing
-  // (e.g. "Egg Curry", "Omelette", "Chicken Tikka", "Pasta" when user has NO eggs, chicken, or pasta)
-  const CORE_DISH_KEYWORDS = ['egg', 'muttai', 'omelet', 'omelette', 'chicken', 'fish', 'mutton', 'prawn', 'paneer', 'mushroom', 'pasta', 'noodle'];
+  // 1. Calculate how many of the USER'S SPECIFIC ingredients are directly used in this recipe
+  let userIngredientsMatchedCount = 0;
+  for (const u of userIngredients) {
+    const uNorm = u.normalizedName || normalizeIngredient(u.name).normalized;
+    const isUsed = recipe.ingredients.some((ri) => {
+      const riNorm = normalizeIngredient(ri.name).normalized;
+      return (
+        riNorm.includes(uNorm) ||
+        uNorm.includes(riNorm) ||
+        ri.substitutions.some((sub) => {
+          const sNorm = normalizeIngredient(sub).normalized;
+          return sNorm.includes(uNorm) || uNorm.includes(sNorm);
+        })
+      );
+    });
+    if (isUsed) {
+      userIngredientsMatchedCount++;
+    }
+  }
+
+  // 2. Crucial: Disqualify or strongly penalize recipes if a core title ingredient is missing
+  // (e.g. "Egg Curry", "Omelette", "Chicken Tikka", "Lemon Rice", "Pasta" when user has NO eggs, chicken, lemon, or pasta)
+  const CORE_DISH_KEYWORDS = [
+    'egg', 'muttai', 'omelet', 'omelette',
+    'chicken', 'fish', 'mutton', 'prawn', 'meat',
+    'paneer', 'mushroom',
+    'pasta', 'noodle', 'maggi', 'penne', 'spaghetti',
+    'lemon', 'lime', 'chitranna',
+    'dal', 'paruppu', 'sambar', 'pongal',
+    'carrot', 'cabbage', 'cauliflower', 'beans', 'peas',
+    'curd', 'yogurt', 'milk', 'cheese'
+  ];
   const titleLower = recipe.title.toLowerCase();
   for (const keyword of CORE_DISH_KEYWORDS) {
     if (titleLower.includes(keyword)) {
-      const hasCore = matchedIngredients.some((m) => m.toLowerCase().includes(keyword));
+      const hasCore =
+        matchedIngredients.some((m) => m.toLowerCase().includes(keyword)) ||
+        userIngredients.some((u) => u.name.toLowerCase().includes(keyword));
       if (!hasCore) {
         // Missing the defining headline ingredient of the dish!
-        matchPercentage = Math.min(matchPercentage, 15);
+        matchPercentage = Math.min(matchPercentage, 10);
       }
     }
   }
@@ -165,6 +196,7 @@ export function evaluateRecipe(
   return {
     recipe,
     matchPercentage,
+    userIngredientsMatchedCount,
     matchedIngredients,
     missingRequiredIngredients,
     missingOptionalIngredients,
@@ -268,20 +300,29 @@ function sortRecommendations(
   recommendations: RecipeRecommendation[]
 ): RecipeRecommendation[] {
   return recommendations.sort((a, b) => {
-    // 1. Can cook without buying anything first
+    // 1. Can cook without buying anything first (100% matched with pantry/staples)
     if (a.canCookWithoutBuyingAnything && !b.canCookWithoutBuyingAnything) return -1;
     if (!a.canCookWithoutBuyingAnything && b.canCookWithoutBuyingAnything) return 1;
 
-    // 2. Highest match percentage
+    // 2. DISHES THAT USE THE MOST OF USER'S AVAILABLE INGREDIENTS COME FIRST!
+    // If user provided Rice, Tomato, Potato, Onion:
+    // A dish using 4-5 of their ingredients MUST rank ahead of a dish using only 1!
+    const userMatchedA = a.userIngredientsMatchedCount ?? 0;
+    const userMatchedB = b.userIngredientsMatchedCount ?? 0;
+    if (userMatchedB !== userMatchedA) {
+      return userMatchedB - userMatchedA;
+    }
+
+    // 3. Highest recipe match percentage
     if (b.matchPercentage !== a.matchPercentage) {
       return b.matchPercentage - a.matchPercentage;
     }
 
-    // 3. AI generated recipe prioritization when matches are equal
+    // 4. AI generated recipe prioritization when matches are equal
     if (a.recipe.provenance === 'ai_generated' && b.recipe.provenance !== 'ai_generated') return -1;
     if (a.recipe.provenance !== 'ai_generated' && b.recipe.provenance === 'ai_generated') return 1;
 
-    // 4. Shortest total time
+    // 5. Shortest total time
     const totalTimeA = a.recipe.prepTimeMinutes + a.recipe.cookTimeMinutes;
     const totalTimeB = b.recipe.prepTimeMinutes + b.recipe.cookTimeMinutes;
     return totalTimeA - totalTimeB;

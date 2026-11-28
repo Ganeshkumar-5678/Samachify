@@ -32,7 +32,7 @@ export const TAMIL_INGREDIENT_CATALOG: IngredientAlias[] = [
     canonical: 'Green Chilli',
     category: 'Vegetables',
     tamilNames: ['Pachai Milagai', 'Milagai'],
-    aliases: ['chilli', 'green chilies', 'hari mirch'],
+    aliases: ['green chilli', 'green chilies', 'green chillies', 'hari mirch', 'fresh chilli'],
     defaultUnit: 'pieces'
   },
   {
@@ -221,7 +221,7 @@ export const TAMIL_INGREDIENT_CATALOG: IngredientAlias[] = [
     canonical: 'Chilli Powder',
     category: 'Herbs & Spices',
     tamilNames: ['Milagai Thool', 'Lal Mirch'],
-    aliases: ['red chilli powder', 'kashmiri chilli powder'],
+    aliases: ['red chilli powder', 'kashmiri chilli powder', 'chili powder', 'chilli powder', 'red chili powder', 'mirchi powder'],
     defaultUnit: 'tsp'
   },
   {
