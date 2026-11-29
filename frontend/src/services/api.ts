@@ -8,9 +8,10 @@ import {
   PantryItem,
 } from '../types';
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? '/api' : 'http://localhost:8000/api');
+const rawApiBase = import.meta.env.VITE_API_BASE_URL;
+const API_BASE = import.meta.env.PROD
+  ? (!rawApiBase || rawApiBase.includes('localhost') ? '/api' : rawApiBase)
+  : (rawApiBase || 'http://localhost:8000/api');
 
 export interface RecommendPayload {
   ingredients: {
